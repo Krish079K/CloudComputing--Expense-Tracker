@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud-Based Expense Tracker | 4MH24CA016</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 8px 20px rgba(30, 58, 138, 0.18);
+    }
+    .hero .tag { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.85; font-weight: 700; }
+    .hero h1 { margin: 4px 0 6px 0; font-size: 24px; }
+    .hero p { margin: 0; font-size: 13.5px; opacity: 0.92; }
+    .student-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: right;
+      font-size: 13px;
+    }
+    .student-badge strong { display: block; font-size: 14px; }
+    .banner { margin-top: 14px; padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; display: none; }
+    .banner.success { display: block; background: var(--success-bg); color: var(--success-text); border: 1px solid #86efac; }
+    .banner.error { display: block; background: var(--error-bg); color: var(--error-text); border: 1px solid #fca5a5; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
+    .kpi .label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--primary-dark); }
+    .two-col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .card-header h2 { margin: 0; font-size: 16px; color: var(--text); }
+    .pill { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #fff; color: var(--text); }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    .btn { width: 100%; margin-top: 12px; padding: 10px 14px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #0f766e; }
+    .btn-secondary:hover { background: #115e59; }
+    .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .chart-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 145px 1fr 115px; align-items: center; gap: 10px; font-size: 13px; }
+    .bar-track { background: #e2e8f0; border-radius: 999px; height: 12px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 9px 10px; background: #f8fafc; color: var(--muted); font-size: 11.5px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 10px; border-bottom: 1px solid #f1f5f9; }
+    .cat-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f8fafc; border: 1px solid var(--border); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <div class="tag">Cloud-Based Web Application (Ubuntu VM)</div>
+        <h1>Cloud-Based Expense Tracker</h1>
+        <p>Persistent category budgeting, real-time expense logging, and expenditure analytics backed by SQLite.</p>
+      </div>
+      <div class="student-badge">
+        <strong>17. GOWDA KRISHNAKUMAR MANJAPPA</strong>
+        <span>USN: 4MH24CA016 | M23BCS505B</span>
+      </div>
+    </div>
+
+    <div id="statusBanner" class="banner"></div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Overall Expenditure</div><div class="val" id="kpiOverall">₹0.00</div></div>
+      <div class="kpi"><div class="label">Total Transactions</div><div class="val" id="kpiCount">0</div></div>
+      <div class="kpi"><div class="label">Active Categories</div><div class="val" id="kpiCats">0</div></div>
+      <div class="kpi"><div class="label">Top Spending Category</div><div class="val" id="kpiTop" style="font-size: 18px; padding-top: 4px;">N/A</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><h2>1. Record New Expense</h2><span class="pill">SQLite Persisted</span></div>
+        <form id="expenseForm">
+          <div class="form-grid">
+            <div><label for="expCategory">Expense Category</label><select id="expCategory" required></select></div>
+            <div><label for="expAmount">Amount (INR ₹)</label><input type="number" id="expAmount" step="0.01" min="0.01" placeholder="e.g. 450.00" required /></div>
+            <div><label for="expDate">Expense Date</label><input type="date" id="expDate" required /></div>
+            <div>
+              <label for="expMode">Payment Mode</label>
+              <select id="expMode">
+                <option value="UPI">UPI</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Cash">Cash</option>
+                <option value="Net Banking">Net Banking</option>
+              </select>
+            </div>
+            <div class="full"><label for="expTitle">Expense Description</label><input type="text" id="expTitle" placeholder="e.g. OpenStack Cloud VM Storage Add-on" required /></div>
+            <div class="full"><label for="expNotes">Notes (Optional)</label><input type="text" id="expNotes" placeholder="Receipt reference or remarks..." /></div>
+          </div>
+          <button type="submit" class="btn">Add Expense Record</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>2. Create Expense Category</h2><span class="pill">Dynamic Taxonomy</span></div>
+        <form id="categoryForm">
+          <div class="form-grid">
+            <div><label for="catName">Category Name</label><input type="text" id="catName" placeholder="e.g. Lab Equipment" required /></div>
+            <div><label for="catColor">Chart Accent Color</label><input type="color" id="catColor" value="#0284c7" style="height: 39px; padding: 3px;" /></div>
+            <div class="full"><label for="catDesc">Category Description</label><input type="text" id="catDesc" placeholder="e.g. Academic sensors, cables, and cloud credits" /></div>
+          </div>
+          <button type="submit" class="btn btn-secondary">Create Category</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><h2>3. Category Expenditure Chart</h2><span class="pill">Visual Distribution</span></div>
+        <div id="categoryChart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>4. Category Totals Summary Table</h2><span class="pill">Aggregated Totals</span></div>
+        <table>
+          <thead><tr><th>Category</th><th class="num">Txns</th><th class="num">Share</th><th class="num">Total (₹)</th></tr></thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>5. Persistent Transaction List</h2><span class="pill" id="txPill">0 Records</span></div>
+      <table>
+        <thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Description</th><th>Mode</th><th class="num">Amount (₹)</th><th style="text-align:center;">Action</th></tr></thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function showBanner(msg, type = "success") {
+      const b = document.getElementById("statusBanner");
+      b.textContent = msg;
+      b.className = "banner " + type;
+    }
+
+    async function loadState() {
+      const res = await fetch("/api/state");
+      const data = await res.json();
+
+      document.getElementById("kpiOverall").textContent = fmtINR(data.metrics.overall_expenditure);
+      document.getElementById("kpiCount").textContent = data.metrics.total_transactions;
+      document.getElementById("kpiCats").textContent = data.metrics.active_categories;
+      document.getElementById("kpiTop").textContent = data.metrics.top_category;
+
+      const sel = document.getElementById("expCategory");
+      const prev = sel.value;
+      sel.innerHTML = data.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      if (prev) sel.value = prev;
+
+      const chart = document.getElementById("categoryChart");
+      const maxVal = Math.max(...data.category_summary.map(c => c.category_total), 1);
+      chart.innerHTML = data.category_summary.map(c => {
+        const pct = Math.round((c.category_total / maxVal) * 100);
+        return `
+          <div class="bar-row">
+            <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.category_name}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${c.color};"></div></div>
+            <div class="num">${fmtINR(c.category_total)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const sBody = document.getElementById("summaryBody");
+      sBody.innerHTML = data.category_summary.map(c => `
+        <tr>
+          <td><span class="cat-badge"><span class="dot" style="background:${c.color};"></span>${c.category_name}</span></td>
+          <td class="num">${c.tx_count}</td>
+          <td class="num">${c.share_percent.toFixed(1)}%</td>
+          <td class="num">${fmtINR(c.category_total)}</td>
+        </tr>
+      `).join("") + `
+        <tr style="background:#f8fafc; font-weight:800;">
+          <td>OVERALL EXPENDITURE</td>
+          <td class="num">${data.metrics.total_transactions}</td>
+          <td class="num">100.0%</td>
+          <td class="num" style="color:#1d4ed8;">${fmtINR(data.metrics.overall_expenditure)}</td>
+        </tr>
+      `;
+
+      document.getElementById("txPill").textContent = `${data.expenses.length} Records`;
+      const tBody = document.getElementById("txBody");
+      if (data.expenses.length === 0) {
+        tBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:18px;">No expenses recorded yet. Use the form above to record your first expense.</td></tr>`;
+      } else {
+        tBody.innerHTML = data.expenses.map(e => `
+          <tr>
+            <td>#${e.id}</td>
+            <td>${e.expense_date}</td>
+            <td><span class="cat-badge"><span class="dot" style="background:${e.category_color};"></span>${e.category_name}</span></td>
+            <td><strong>${e.title}</strong>${e.notes ? `<div style="font-size:11.5px; color:#64748b;">${e.notes}</div>` : ""}</td>
+            <td>${e.payment_mode}</td>
+            <td class="num">${fmtINR(e.amount)}</td>
+            <td style="text-align:center;"><button class="btn-del" onclick="deleteExpense(${e.id})">Delete</button></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    document.getElementById("expenseForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const payload = {
+        category_id: document.getElementById("expCategory").value,
+        amount: document.getElementById("expAmount").value,
+        expense_date: document.getElementById("expDate").value,
+        payment_mode: document.getElementById("expMode").value,
+        title: document.getElementById("expTitle").value,
+        notes: document.getElementById("expNotes").value,
+      };
+      const res = await fetch("/api/expenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json();
+      if (!res.ok) { showBanner(out.error || "Failed to record expense.", "error"); return; }
+      showBanner(out.message, "success");
+      document.getElementById("expAmount").value = "";
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expNotes").value = "";
+      await loadState();
+    });
+
+    document.getElementById("categoryForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const payload = {
+        name: document.getElementById("catName").value,
+        color: document.getElementById("catColor").value,
+        description: document.getElementById("catDesc").value,
+      };
+      const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json();
+      if (!res.ok) { showBanner(out.error || "Failed to create category.", "error"); return; }
+      showBanner(out.message, "success");
+      document.getElementById("catName").value = "";
+      document.getElementById("catDesc").value = "";
+      await loadState();
+    });
+
+    async function deleteExpense(id) {
+      const res = await fetch("/api/expenses/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const out = await res.json();
+      if (res.ok) { showBanner(out.message, "success"); await loadState(); }
+    }
+
+    document.getElementById("expDate").value = new Date().toISOString().split("T")[0];
+    loadState();
+  </script>
+</body>
+</html>
